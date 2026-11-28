@@ -1,6 +1,11 @@
 const mysql = require('mysql2/promise');
 const env = require('./env');
 
+const sslConfig =
+  process.env.DB_SSL === 'true'
+    ? { ssl: { rejectUnauthorized: process.env.DB_SSL_REJECT_UNAUTHORIZED === 'true' } }
+    : {};
+
 const basePoolConfig = {
   host: env.db.host,
   port: env.db.port,
@@ -9,6 +14,7 @@ const basePoolConfig = {
   queueLimit: 0,
   decimalNumbers: true,
   dateStrings: true,
+  ...sslConfig,
 };
 
 const pool = mysql.createPool({
@@ -17,6 +23,11 @@ const pool = mysql.createPool({
   password: env.db.password,
   connectionLimit: 15,
 });
+
+const isLocalHost = ['127.0.0.1', 'localhost'].includes(env.db.host);
+const useRolePools =
+  process.env.DB_USE_ROLE_POOLS === 'true' ||
+  (process.env.DB_USE_ROLE_POOLS !== 'false' && (isLocalHost || Boolean(process.env.DB_USER_HR)));
 
 const ROLE_DB_USERS = {
   ADMIN: process.env.DB_USER_ADMIN || 'pulsepay_admin',
@@ -27,17 +38,19 @@ const ROLE_DB_USERS = {
 
 const roleDbPassword = process.env.DB_ROLE_PASSWORD || 'PulsePayRole#2026';
 
-const rolePools = Object.fromEntries(
-  Object.entries(ROLE_DB_USERS).map(([role, user]) => [
-    role,
-    mysql.createPool({
-      ...basePoolConfig,
-      user,
-      password: roleDbPassword,
-      connectionLimit: 8,
-    }),
-  ])
-);
+const rolePools = useRolePools
+  ? Object.fromEntries(
+      Object.entries(ROLE_DB_USERS).map(([role, user]) => [
+        role,
+        mysql.createPool({
+          ...basePoolConfig,
+          user,
+          password: roleDbPassword,
+          connectionLimit: 8,
+        }),
+      ])
+    )
+  : {};
 
 function getPoolForRole(role) {
   return rolePools[role] || pool;
