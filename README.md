@@ -1,5 +1,7 @@
 # PulsePay HRMS — Payroll & Attendance Management System
 
+**Live Frontend Deployment:** https://frontend-psi-five-98.vercel.app
+
 A full-stack, enterprise-grade **Payroll and Attendance Management System** for a mid-sized IT company, built with **React, Vite, Tailwind CSS, Recharts, Node.js, Express.js, and MySQL 8.0**. It integrates all four DBMS Lab modules into a single production-structured application.
 
 ---
