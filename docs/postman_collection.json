@@ -1,0 +1,103 @@
+{
+  "info": {
+    "name": "PulsePay HRMS API Collection",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth - Login Admin",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "const json = pm.response.json();",
+              "if (json.data && json.data.token) { pm.collectionVariables.set('token', json.data.token); }"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": "{{baseUrl}}/auth/login",
+        "body": { "mode": "raw", "raw": "{\"identifier\":\"admin\",\"password\":\"Password@123\"}" }
+      }
+    },
+    {
+      "name": "Dashboard - Overview",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/dashboard/overview"
+      }
+    },
+    {
+      "name": "Employees - List",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/employees?page=1&limit=10"
+      }
+    },
+    {
+      "name": "Attendance - Mark Shift",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/attendance/mark",
+        "body": {
+          "mode": "raw",
+          "raw": "{\"employeeId\":4,\"attendanceDate\":\"2026-11-28\",\"checkInTime\":\"09:00:00\",\"checkOutTime\":\"19:30:00\",\"status\":\"PRESENT\"}"
+        }
+      }
+    },
+    {
+      "name": "Leaves - Review (ACID SP)",
+      "request": {
+        "method": "PATCH",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/leaves/11/review",
+        "body": { "mode": "raw", "raw": "{\"decision\":\"APPROVED\",\"comment\":\"Approved via Postman\"}" }
+      }
+    },
+    {
+      "name": "Payroll - Process Batch",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "url": "{{baseUrl}}/payroll/process-batch",
+        "body": { "mode": "raw", "raw": "{\"year\":2026,\"month\":11}" }
+      }
+    },
+    {
+      "name": "Reports - Dept Expenditure (CTE & Window)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/reports/department-expenditure?year=2026&month=10"
+      }
+    },
+    {
+      "name": "Reports - EXPLAIN Plans (Lab 4)",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/reports/explain"
+      }
+    }
+  ]
+}
