@@ -52,20 +52,21 @@ All seeded accounts use password: **`Password@123`**
 ### 1. Configure Backend Environment
 ```bash
 cd backend
-cp .env.example .env
-# Edit .env and set DB_USER, DB_PASSWORD, and JWT_SECRET as needed
+cp .env.example .env            # Windows PowerShell: Copy-Item .env.example .env
+# Edit .env and set DB_USER, DB_PASSWORD, and JWT_SECRET
 ```
 
-### 2. Install Dependencies & Initialize MySQL Database
+### 2. Install Dependencies & Initialize MySQL Database from Scratch
 ```bash
-# Backend dependencies + database schema, seed, views, procedures, triggers
+# Backend dependencies + database schema, seed, views, procedures, triggers, RBAC roles & Lab 4 checks
 cd backend
 npm install
 npm run db:setup
 
-# Frontend dependencies
+# Frontend dependencies & production build check
 cd ../frontend
 npm install
+npm run build
 ```
 
 ### 3. Run the Application
